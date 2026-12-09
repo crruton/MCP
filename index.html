@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MCP Tasks, ноябрь 2026: спецификация, SDK и замеры</title>
+<meta name="description" content="Материалы к статье «Спецификация стабильна, экосистема сырая: что реально работает в MCP Tasks в ноябре 2026». Здесь статья в формате Habr, сводка измерений и код всех экспериментов.">
+<meta name="robots" content="index, follow">
+<link rel="canonical" href="https://crruton.github.io/MCP/">
+<meta property="og:type" content="website"><meta property="og:title" content="MCP Tasks, ноябрь 2026: спецификация, SDK и замеры"><meta property="og:description" content="Материалы к статье «Спецификация стабильна, экосистема сырая: что реально работает в MCP Tasks в ноябре 2026». Здесь статья в формате Habr, сводка измерений и код всех экспериментов.">
+<meta property="og:url" content="https://crruton.github.io/MCP/"><meta property="og:site_name" content="MCP"><meta property="og:locale" content="ru_RU">
+<meta property="og:image" content="https://opengraph.githubassets.com/1/crruton/MCP"><meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "SoftwareSourceCode", "name": "MCP Tasks, ноябрь 2026: спецификация, SDK и замеры", "description": "Материалы к статье «Спецификация стабильна, экосистема сырая: что реально работает в MCP Tasks в ноябре 2026». Здесь статья в формате Habr, сводка измерений и код всех экспериментов.", "url": "https://crruton.github.io/MCP/", "codeRepository": "https://github.com/crruton/MCP", "inLanguage": "ru", "programmingLanguage": "JavaScript", "license": "NOASSERTION", "dateModified": "2026-11-22T15:02:27Z", "author": {"@type": "Person", "name": "crruton", "url": "https://github.com/crruton"}}</script>
+<style>:root{color-scheme:light dark;--bg:#fff;--fg:#1b1f24;--mut:#57606a;--line:#d8dee4;--acc:#0b5fff;--code:#f4f6f8}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1216;--fg:#e6e9ed;--mut:#9aa4ae;--line:#2b323a;--acc:#6ea0ff;--code:#181d23}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:17px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header,main,footer{max-width:860px;margin:0 auto;padding:0 20px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-top:20px;padding-bottom:12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header a.brand{font-weight:700;color:var(--fg);text-decoration:none}header nav a{margin-left:14px}
+a{color:var(--acc)}.btn{display:inline-block;border:1px solid var(--line);border-radius:8px;padding:4px 12px;text-decoration:none}
+main{padding-top:8px;padding-bottom:40px;overflow-wrap:anywhere}h1{font-size:2.1em;line-height:1.2}h2{margin-top:1.8em;border-bottom:1px solid var(--line);padding-bottom:.2em}
+pre{background:var(--code);padding:14px;border-radius:8px;overflow-x:auto;font-size:14px}code{background:var(--code);padding:1px 5px;border-radius:4px;font-size:.9em}pre code{padding:0;background:none}
+table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%}th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+img{max-width:100%;height:auto}blockquote{margin:0;padding-left:16px;border-left:4px solid var(--line);color:var(--mut)}
+footer{border-top:1px solid var(--line);padding-top:16px;padding-bottom:32px;color:var(--mut);font-size:14px}footer a{margin-right:12px;white-space:nowrap}</style>
+</head>
+<body>
+<header><a class="brand" href="https://crruton.github.io/MCP/">MCP</a><nav><a class="btn" href="https://github.com/crruton/MCP">Исходный код на GitHub</a></nav></header>
+<main>
+<h1 id="mcp-tasks-2026-sdk">MCP Tasks, ноябрь 2026: спецификация, SDK и замеры</h1>
+<p>Материалы к статье «Спецификация стабильна, экосистема сырая: что реально работает в MCP Tasks
+в ноябре 2026». Здесь статья в формате Habr, сводка измерений и код всех экспериментов.</p>
+<p>Данные на 20–22 ноября 2026.</p>
+<h2 id="_1">Что внутри</h2>
+<pre><code>article/
+  habr.md        # статья целиком: заголовок, лид, &lt;cut&gt;, таблицы, код, источники
+  habr-meta.md   # заголовок, хабы, теги, обложка, чек-лист публикации, список правок
+  cover.png      # обложка 1200×630
+experiments/
+  README.md      # как запускать прогоны
+  RESULTS.md     # сводка всех измерений и аудита SDK
+  versions.json  # все версии окружения в одном месте
+  run-all.ps1    # прогнать всё сразу
+  package.json   # зафиксированные версии SDK
+  exp0_probe/    # 13 HTTP-зондов ядра 2026-07-28
+  expA_polling/  # 45 прогонов: ходы модели и long-poll
+  expB_crash/    # 6 сценариев падения процесса
+  expC_go/       # живой клиент+сервер на go-sdk 1.8.0
+  expD_csharp/   # живой сервер с Tasks и клиент с поллингом
+  expE_rust/     # примеры rmcp 3.11.0, лог прогона
+  expF_java/     # живой клиент+сервер на Java SDK 2.2.0
+ARTIFACTS.md     # карта «утверждение статьи → файл с доказательством»
+PUBLISHING.md    # как закоммитить и опубликовать репозиторий и статью
+LICENSE          # MIT для кода, CC BY 4.0 для текста
+CITATION.cff     # как цитировать
+</code></pre>
+<h2 id="_2">Коротко о результатах</h2>
+<ul>
+<li><strong>Ядро 2026-07-28 в TS SDK 2.4.0 работает.</strong> 13 зондов: <code>server/discover</code>, валидация
+  <code>Mcp-Method</code>/<code>Mcp-Name</code> (<code>-32020</code>), неподдерживаемая версия (<code>-32022</code>), legacy-fallback
+  2025-11-25, <code>tasks/get</code> на сервере без Tasks (<code>404 / -32601</code>).</li>
+<li><strong>Серверный рантайм Tasks есть только в C# и Rust</strong> (<code>ModelContextProtocol.Extensions.Tasks</code>
+  2.4.0 и <code>rmcp</code> 3.11.0). C# проверен живьём: 12 из 12 вызовов создали задачу, поллинг завершил
+  её за ~2,1 с. Rust-примеры <code>rmcp</code> запущены: <code>slow_sum</code> вернул <code>CreateTaskResult</code>, поллинг дал
+  <code>Completed</code> с результатом <code>42</code>. В TypeScript 2.4.0 и Python 2.3.0 рантайма нет; Java 2.2.0 и
+  Go 1.8.0 — без Tasks, обе проверены живыми клиентом и сервером.</li>
+<li><strong>Long-poll внутри <code>get_status</code> сокращает число ходов</strong> с 63 до 8 на 180-секундной задаче
+  (7,9×), а объём tool-результатов — примерно в 57 раз (оценка O(N²)).</li>
+<li><strong>Внешнее хранилище без heartbeat опасно:</strong> после рестарта задача навсегда остаётся <code>working</code>.
+  Recovery без идемпотентности выполнил побочный эффект дважды — воспроизведено.</li>
+</ul>
+<p>Подробности и оговорки — в <code>experiments/RESULTS.md</code>; в статье отдельно помечено, что измерено,
+а что взято из вторичных источников.</p>
+<h2 id="_3">Быстрый старт</h2>
+<pre><code class="language-powershell">cd experiments
+npm install
+node exp0_probe\probe.mjs
+node expA_polling\run.mjs
+node expB_crash\run.mjs
+</code></pre>
+<p>Всё сразу, включая Go, C#, Rust и Java:</p>
+<pre><code class="language-powershell">powershell -ExecutionPolicy Bypass -File experiments\run-all.ps1
+</code></pre>
+<p>Требуется Node.js 24.x (прогоны сделаны на 24.20.0). Полные инструкции, переменные окружения и
+описание файлов результатов — в <code>experiments/README.md</code>.</p>
+<h2 id="_4">Ограничения</h2>
+<p>Клиенты (Claude Code, ChatGPT, Cursor, claude.ai, Claude Desktop, VS Code) не тестировались: данные
+о них — из публикаций Upstash/Upsy и трекеров. «Модель» в эксперименте A — детерминированный
+цикл вызовов, а не LLM. Go, C#, Rust и Java прогнаны живьём; Java — только modern-ядро, потому что
+расширения Tasks в 2.2.0 нет.</p>
+<h2 id="_5">Статус</h2>
+<p>Текст готов к публикации; чек-лист и метаданные — в <code>article/habr-meta.md</code>. Если появятся замеры
+на реальных клиентах, строки «клиенты и таймауты» можно будет заменить фактами.</p>
+</main>
+<footer>Другие проекты: <a href="https://crruton.github.io/MAI/">MAI</a> <a href="https://crruton.github.io/MAN/">MAN</a> <a href="https://crruton.github.io/agentic-runners/">agentic-runners</a> <a href="https://crruton.github.io/ai_eval/">ai_eval</a> <a href="https://crruton.github.io/MAG/">MAG</a> <a href="https://crruton.github.io/MAH/">MAH</a> <a href="https://crruton.github.io/MAS/">MAS</a> <a href="https://crruton.github.io/MAV/">MAV</a> · <a href="https://github.com/crruton">github.com/crruton</a></footer>
+</body>
+</html>
